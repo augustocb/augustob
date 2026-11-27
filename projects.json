@@ -1,0 +1,33 @@
+[
+  {
+    "slug": "carol-calcavecchia",
+    "title": "carol calcavecchia",
+    "date": "2026-11",
+    "tags": ["web"],
+    "url": "#",
+    "body": [
+      "website da amiga fotógrafa e filmmaker, com portfolio de trabalhos em diversas áreas e prints para encomenda. foco total direcionado ao conteúdo, mantendo a UI simples, discreta e elegante.",
+      { "image": "img/carol-figma.svg", "caption": "Layouts e testes de páginas no Figma" },
+      "projeto que estava na gaveta há um tempão e finalmente ganhou vida.",
+      "infra com custo zero usando <a href=\"https://pages.github.com/\">GitHub Pages</a> e <a href=\"https://resend.com/\">Resend</a> e experimentando novas ferramentas como <a href=\"https://tina.io/\">TinaCMS</a> e <a href=\"https://www.cloudflare.com/web-analytics/\">Cloudflare Web Analytics</a>."
+    ]
+  },
+  {
+    "slug": "vasos",
+    "title": "vasos",
+    "date": "2026-09",
+    "tags": ["cerâmica"],
+    "url": "",
+    "body": [
+      "peças produzidas na <a href=\"https://www.instagram.com/_casabarro/\">casa barro</a>, todas com beliscão.",
+      { "image": "img/vasos.jpg", "alt": "quatro vasos de cerâmica sobre uma mesa: um cru, um azul, um verde e um grande creme com listras azuis" }
+    ]
+  },
+  { "slug": "midterms", "title": "midterms", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  { "slug": "checagem-ao-vivo", "title": "checagem ao vivo", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  { "slug": "locais-de-votacao", "title": "locais de votação", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  { "slug": "em-defesa-do-brasil", "title": "em defesa do brasil", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  { "slug": "roamlog", "title": "roamlog", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  { "slug": "leme", "title": "leme", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  { "slug": "bichos", "title": "bichos", "date": "", "tags": [], "url": "", "body": ["em breve."] }
+]

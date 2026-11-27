@@ -1,0 +1,262 @@
+:root {
+  --ink: #1e1e1e;
+  --ink-soft: #3a3a3a;
+  --bg: #fff;
+  --red: #f50000;
+  --dur: 1000ms;
+  --ease: cubic-bezier(0.7, 0, 0.25, 1);
+  --sidebar: 388px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Josefin Sans", system-ui, sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- stage (logo, linha, lista) ---------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.stage a { pointer-events: auto; }
+
+.logo {
+  position: absolute;
+  left: 24px;
+  top: 0;
+  line-height: 1;
+}
+.logo-name {
+  display: block;
+  font-weight: 400;
+  font-size: 96px;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  margin-top: 8px;
+}
+.logo-sub {
+  position: absolute;
+  left: 22px;
+  top: 92px;
+  font-size: 31px;
+  line-height: 30px;
+  font-weight: 300;
+  text-align: right;
+  width: 72px;
+}
+
+.logo-b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1;
+  margin-top: 8px;
+  will-change: transform;
+}
+
+.line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  background: var(--ink);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.projects .item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 20px;
+  will-change: transform;
+}
+.projects .item a {
+  display: block;
+  transform: translateX(-100%);
+  white-space: nowrap;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink-soft);
+  transition: color 300ms, font-weight 300ms;
+}
+.projects .item a:hover,
+.projects .item a:focus-visible { color: #000; }
+.projects .item a[aria-current="page"] { color: #000; font-weight: 400; }
+
+/* ---------- topo direito ---------- */
+
+.top-nav {
+  position: fixed;
+  top: 46px;
+  right: 28px;
+  display: flex;
+  gap: 14px;
+  font-size: 15px;
+  z-index: 2;
+}
+.top-nav a { color: var(--ink-soft); }
+.top-nav a:hover { color: #000; }
+
+/* ---------- bolinha ---------- */
+
+.ball {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  border-radius: 50%;
+  background: var(--red);
+  z-index: 3;
+  will-change: transform;
+}
+.ball { touch-action: none; -webkit-user-drag: none; user-select: none; }
+.is-index .ball { cursor: grab; }
+.is-index .ball.is-dragging { cursor: grabbing; }
+
+/* letras da brincadeira */
+.physics {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.physics span {
+  position: absolute;
+  white-space: pre;
+  will-change: transform;
+}
+.physics .physics-line {
+  width: 1px;
+  background: var(--ink);
+  transform-origin: 50% 50%;
+}
+
+/* ---------- detalhe ---------- */
+
+.detail {
+  position: relative;
+  z-index: 2;
+  margin-left: calc(var(--sidebar) + 183px);
+  max-width: 486px;
+  padding: 200px 0 48px;
+  font-size: 15.5px;
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+.is-index .detail { display: none; }
+
+.detail > * > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 500ms ease, transform 700ms var(--ease);
+}
+.detail.is-shown > * > * {
+  opacity: 1;
+  transform: none;
+}
+.detail.is-leaving > * > * {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition-duration: 220ms;
+  transition-delay: 0ms !important;
+}
+
+.detail h1 {
+  font-weight: 400;
+  font-size: 52px;
+  line-height: 1;
+  margin: 0;
+  color: var(--ink);
+  letter-spacing: 0.005em;
+}
+.detail .meta {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0 30px;
+  color: var(--ink);
+  font-weight: 300;
+}
+.detail p { margin: 0 0 20px; }
+.detail p a, .detail .body a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.detail figure { margin: 8px 0 26px; }
+.detail figure img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--ink);
+}
+.detail figcaption {
+  font-size: 12px;
+  margin-top: 8px;
+  color: var(--ink);
+  font-weight: 400;
+}
+.detail .visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: none;
+  margin-top: 4px;
+}
+.detail .visit::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: background-color 400ms ease;
+}
+.detail .visit:hover::after,
+.detail .visit:focus-visible::after { background: var(--red); }
+
+/* sem animação durante resize / carregamento inicial */
+.no-anim *, .no-anim *::after { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 1ms; }
+  .detail > * > * { transform: none !important; }
+}
+
+/* ---------- celular ---------- */
+
+@media (max-width: 760px) {
+  .logo { left: 16px; }
+  .logo-name, .logo-b { font-size: 60px; }
+  .logo-name { margin-top: 6px; }
+  .logo-b { margin-top: 6px; }
+  .logo-sub { top: 56px; left: 8px; font-size: 18px; line-height: 18px; width: 46px; }
+
+  .top-nav { top: auto; bottom: 24px; right: auto; left: 16px; }
+
+  .is-detail .stage { position: absolute; height: 100vh; }
+  .is-detail .top-nav { position: absolute; top: 116px; bottom: auto; left: auto; right: 16px; font-size: 13px; }
+
+  .detail {
+    margin: 0;
+    max-width: none;
+    padding: 180px 16px 48px;
+  }
+  .detail h1 { font-size: 40px; }
+}
