@@ -6,9 +6,10 @@
     "tags": ["web"],
     "url": "https://carolcalcavecchia.com/",
     "body": [
-      "website da amiga fotógrafa e filmmaker, com portfolio de trabalhos em diversas áreas e prints para encomenda. foco total direcionado ao conteúdo, mantendo a UI simples, discreta e elegante.",
-      { "image": "img/carol-figma.webp", "caption": "Layouts e testes de páginas no Figma" },
+      "website da amiga fotógrafa e filmmaker, com portfolio de trabalhos em diversas áreas e prints para encomenda. foco total direcionado ao conteúdo, mantendo a UI simples, discreta e elegante.",{ "image": "img/carol-home.webp", "alt": "página inicial do site da carol calcavecchia: foto de um cômodo antigo com porta verde, o nome dela, \"fotógrafa e filmmaker\" e os links portfolio, prints e sobre" },
+      { "image": "img/carol-portfolio.webp", "alt": "página de portfolio do site, com o menu de categorias à esquerda e fotos de campanhas de moda" },
       "projeto que estava na gaveta há um tempão e finalmente ganhou vida.",
+      { "image": "img/carol-figma.webp", "caption": "Layouts e testes de páginas no Figma" },
       "infra com custo zero usando <a href=\"https://pages.github.com/\">GitHub Pages</a> e <a href=\"https://resend.com/\">Resend</a> e experimentando novas ferramentas como <a href=\"https://tina.io/\">TinaCMS</a> e <a href=\"https://www.cloudflare.com/web-analytics/\">Cloudflare Web Analytics</a>."
     ]
   },
@@ -86,7 +87,52 @@
       "toda a UI foi cocriada e a lógica do jogo foram cocriadas com o Claude, com prompts e referências visuais."
     ]
   },
-  { "slug": "roamlog", "title": "roamlog", "date": "", "tags": [], "url": "", "body": ["em breve."] },
-  { "slug": "leme", "title": "leme", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  {
+    "slug": "roamlog",
+    "title": "roamlog",
+    "date": "2026-09",
+    "tags": ["web app", "em desenvolvimento"],
+    "url": "",
+    "body": [
+      "web app criado em parceria com <a href=\"https://www.juliazettel.com/\">Julia Zettel</a> para planejamento e registro de viagens.",
+      { "image": "img/roamlog.webp", "alt": "painel de uma viagem ao Japão no roamlog: ilustração do monte Fuji, contagem regressiva de 54 dias, datas, viajantes, mapa com as paradas do roteiro, lista de arquivos de reservas e botão para baixar o PDF" },
+      "a UI foi projetada de forma orgânica de acordo com as funcionalidades que gostaríamos de ter no app."
+    ]
+  },
+  {
+    "slug": "leme",
+    "title": "leme",
+    "date": "2025-08",
+    "tags": [
+      "web"
+    ],
+    "url": "https://www.lemelab.org/",
+    "body": [
+      "O Leme é um laboratório de políticas públicas que atua em parceria com instituições de Segurança Pública, Justiça e organizações da sociedade civil para desenhar e avaliar estratégias de redução da violência que sejam efetivas, viáveis e escaláveis.",
+      {
+        "image": "img/leme-desktop.webp",
+        "alt": "página inicial do site do Leme no desktop: ilustração em traço de uma orla com barcos e prédios e o destaque \"Usamos dados e evidências científicas para tornar o Brasil um país mais seguro.\""
+      },
+      "Um dos principais objetivos era desmontar o aspecto rígido e violento quando se fala sobre segurança pública. Além da nova identidade visual já abordar esse aspecto, o site foi todo projetado para comunicar as ações do Leme de forma mais suave e lúdica.",
+      "A partir da definição e entendimento do problema e da expectativa do cliente, partimos de uma proposta de página inicial, com nova navegação e elementos visuais e fomos iterando até chegar em uma versão satisfatória. O mesmo fluxo aconteceu com as demais páginas, até chegar em uma composição completa do site.",
+      {
+        "images": [
+          {
+            "image": "img/leme-mobile-3.png",
+            "alt": "site do Leme no celular: menu aberto com as seções do site e a escolha de idioma PT, EN e ES"
+          },
+          {
+            "image": "img/leme-mobile-2.png",
+            "alt": "site do Leme no celular: lista de eventos organizados pelo Leme, com as datas em destaque"
+          },
+          {
+            "image": "img/leme-mobile-1.png",
+            "alt": "site do Leme no celular: perfil de uma integrante da equipe, com foto, cargo, áreas de atuação e minibiografia"
+          }
+        ]
+      },
+      "Usamos o decocms como ferramenta para gerenciamento do conteúdo, que dá total liberdade ao cliente sem comprometer a qualidade."
+    ]
+  },
   { "slug": "bichos", "title": "bichos", "date": "", "tags": [], "url": "", "body": ["em breve."] }
 ]
