@@ -37,7 +37,20 @@
     ]
   },
   { "slug": "checagem-ao-vivo", "title": "checagem ao vivo", "date": "", "tags": [], "url": "", "body": ["em breve."] },
-  { "slug": "locais-de-votacao", "title": "locais de votação", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  {
+    "slug": "locais-de-votacao",
+    "title": "locais de votação",
+    "date": "2026-10",
+    "tags": ["web"],
+    "url": "https://locais-alterados-2turno.vercel.app/",
+    "urlLabel": "visite a página",
+    "body": [
+      "um dos problemas nas eleições brasileiras de 2026 foi a quantidade de alterações em locais de votação no segundo turno, que em certo momento passou de 5 mil. uma maneira de ver a mudança era através do site do TSE, que apresenta uma usabilidade bastante problemática.",
+      "como alternativa, criei uma página experimental que apresenta as informações de maneira bem simples e objetiva.",
+      { "image": "img/locais-de-votacao.webp", "alt": "página \"Seu local de votação mudou?\" com totais de seções, eleitores, locais, municípios e estados afetados, um mapa do Brasil em grade e barras com as alterações por estado" },
+      "UI criada pelo Claude e ajustada através de prompts."
+    ]
+  },
   { "slug": "em-defesa-do-brasil", "title": "em defesa do brasil", "date": "", "tags": [], "url": "", "body": ["em breve."] },
   { "slug": "roamlog", "title": "roamlog", "date": "", "tags": [], "url": "", "body": ["em breve."] },
   { "slug": "leme", "title": "leme", "date": "", "tags": [], "url": "", "body": ["em breve."] },
