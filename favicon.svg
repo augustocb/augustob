@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .line { stroke: #1e1e1e; }
+    @media (prefers-color-scheme: dark) { .line { stroke: #f2f2f2; } }
+  </style>
+  <!-- bola vermelha do site e a linha diagonal que divide a tela -->
+  <circle cx="32" cy="32" r="17" fill="#f50000"/>
+  <line class="line" x1="3.3" y1="43.7" x2="60.7" y2="20.3" stroke-width="4" stroke-linecap="round"/>
+</svg>
