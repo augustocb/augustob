@@ -624,7 +624,8 @@
   const start = () => {
     buildList();
     route(false);
-    requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove("no-anim")));
+    // só mostra linha, "b", lista e bolinha depois de posicionados (fade suave)
+    requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove("no-anim", "is-loading")));
   };
   // carrega os trabalhos e espera a fonte (para medir a largura do "b")
   Promise.all([
@@ -633,5 +634,8 @@
     document.fonts ? document.fonts.ready : Promise.resolve(),
   ])
     .then(([data, about]) => { PROJECTS = data; ABOUT = about; start(); })
-    .catch((err) => console.error("erro ao carregar projects.json", err));
+    .catch((err) => {
+      console.error("erro ao carregar projects.json", err);
+      body.classList.remove("is-loading");
+    });
 })();

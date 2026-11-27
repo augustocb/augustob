@@ -308,6 +308,16 @@ a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transpar
 .detail .visit:focus-visible::after { background: var(--red); }
 
 /* sem animação durante resize / carregamento inicial */
+/* primeiro carregamento: os elementos posicionados pelo JS ficam escondidos
+   até o primeiro layout (senão aparecem no canto superior esquerdo) e
+   depois surgem com um fade */
+.line, .logo-b, .projects, .ball, .detail { transition: opacity 500ms ease; }
+.is-loading .line,
+.is-loading .logo-b,
+.is-loading .projects,
+.is-loading .ball,
+.is-loading .detail { opacity: 0; }
+
 .no-anim *, .no-anim *::after { transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
