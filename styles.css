@@ -35,7 +35,10 @@ a { color: inherit; text-decoration: none; }
 }
 .stage a { pointer-events: auto; }
 
+/* logo: "web & etc" numa linha só, abaixo de "augusto", alinhado à direita
+   e recuado do "o". Tudo proporcional a --logo (tamanho de "augusto"). */
 .logo {
+  --logo: 96px;
   position: absolute;
   left: 24px;
   top: 0;
@@ -44,20 +47,20 @@ a { color: inherit; text-decoration: none; }
 .logo-name {
   display: block;
   font-weight: 400;
-  font-size: 96px;
-  letter-spacing: 0.005em;
+  font-size: var(--logo);
+  letter-spacing: -0.007em;
   line-height: 1;
   margin-top: 8px;
 }
 .logo-sub {
   position: absolute;
-  left: 22px;
-  top: 92px;
-  font-size: 31px;
-  line-height: 30px;
+  right: calc(var(--logo) * 0.29);
+  top: calc(var(--logo) * 0.958);
+  font-size: calc(var(--logo) * 0.33);
+  letter-spacing: 0.03em;
+  line-height: 1;
   font-weight: 300;
-  text-align: right;
-  width: 72px;
+  white-space: nowrap;
 }
 
 .logo-b {
@@ -92,7 +95,7 @@ a { color: inherit; text-decoration: none; }
   display: block;
   transform: translateX(-100%);
   white-space: nowrap;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 20px;
   color: var(--ink-soft);
   transition: color 300ms, font-weight 300ms;
@@ -109,11 +112,12 @@ a { color: inherit; text-decoration: none; }
   right: 28px;
   display: flex;
   gap: 14px;
-  font-size: 15px;
+  font-size: 16px;
   z-index: 2;
 }
 .top-nav a { color: var(--ink-soft); }
-.top-nav a:hover { color: #000; }
+.top-nav a:hover,
+.top-nav a[aria-current="page"] { color: #000; }
 
 /* ---------- bolinha ---------- */
 
@@ -126,7 +130,8 @@ a { color: inherit; text-decoration: none; }
   margin: -90px 0 0 -90px;
   border-radius: 50%;
   background: var(--red);
-  z-index: 3;
+  /* sempre por cima de tudo (menos do zoom das imagens), inclusive arrastando */
+  z-index: 50;
   will-change: transform;
 }
 .ball { touch-action: none; -webkit-user-drag: none; user-select: none; }
@@ -146,6 +151,23 @@ a { color: inherit; text-decoration: none; }
   white-space: pre;
   will-change: transform;
 }
+/* inundação vermelha da brincadeira: atrás de linha, textos e ondas */
+.flood-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.flood {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--red);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.ball.is-white { background: #fff; }
+
 /* ondas da brincadeira */
 .waves {
   position: fixed;
@@ -172,7 +194,7 @@ a { color: inherit; text-decoration: none; }
   margin-left: calc(var(--sidebar) + 183px);
   max-width: 486px;
   padding: 200px 0 48px;
-  font-size: 15.5px;
+  font-size: 18px;
   line-height: 1.1;
   color: var(--ink-soft);
 }
@@ -212,13 +234,34 @@ a { color: inherit; text-decoration: none; }
 .detail p { margin: 0 0 20px; }
 .detail p a, .detail .body a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .detail figure { margin: 8px 0 26px; }
+.detail figure img { cursor: zoom-in; }
+
+/* ---------- zoom nas imagens ---------- */
+.zoom-open, .zoom-open body { overflow: hidden; }
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  cursor: zoom-out;
+  background: rgba(255, 255, 255, 0);
+  transition: background-color 450ms ease;
+}
+.zoom.is-open { background: rgba(255, 255, 255, 0.96); }
+.zoom-img {
+  position: fixed;
+  display: block;
+  object-fit: contain;
+  transform-origin: 50% 50%;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
 .detail figure img {
   display: block;
   width: 100%;
   border: 1px solid var(--ink);
 }
 .detail figcaption {
-  font-size: 12px;
+  font-size: 16px;
   margin-top: 8px;
   color: var(--ink);
   font-weight: 400;
@@ -258,12 +301,12 @@ a { color: inherit; text-decoration: none; }
   .logo-name, .logo-b { font-size: 60px; }
   .logo-name { margin-top: 6px; }
   .logo-b { margin-top: 6px; }
-  .logo-sub { top: 56px; left: 8px; font-size: 18px; line-height: 18px; width: 46px; }
+  .logo { --logo: 60px; }
 
   .top-nav { top: auto; bottom: 24px; right: auto; left: 16px; }
 
   .is-detail .stage { position: absolute; height: 100vh; }
-  .is-detail .top-nav { position: absolute; top: 116px; bottom: auto; left: auto; right: 16px; font-size: 13px; }
+  .is-detail .top-nav { position: absolute; top: 116px; bottom: auto; left: auto; right: 16px; }
 
   .detail {
     margin: 0;

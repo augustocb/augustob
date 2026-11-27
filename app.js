@@ -1,5 +1,7 @@
 (() => {
   let PROJECTS = [];
+  const aboutLink = document.querySelector('.top-nav a[href="#/sobre"]');
+  let ABOUT = null; // sobre.json: mesma estrutura de um trabalho
   const body = document.body;
   const line = document.querySelector(".line");
   const logoB = document.querySelector(".logo-b");
@@ -175,6 +177,9 @@
   let bRaf = 0;
   let bLast = 0;
   let bStart = 0;
+  let popHold = 0;
+  let vanished = false;   // encolhida até sumir (volta com pop/show)
+  let onVanished = null;  // chamado quando ela termina de sumir        // até quando a bolinha fica "murcha" antes de brotar
   let drag = null;        // arraste em andamento
   let free = false;       // foi arrastada: fica presa no container da direita
   let suppressClick = false;
@@ -212,8 +217,17 @@
     const n = 4, h = dt / n;
     for (let i = 0; i < n; i++) {
       // hover tem sua própria mola e roda sempre (inclusive durante o atraso)
-      b.vh += (HOVER_K * (hoverGoal - b.hs) - HOVER_C * b.vh) * h;
-      b.hs += b.vh * h;
+      if (now >= popHold) {
+        const hg = vanished ? 0 : hoverGoal;
+        b.vh += (HOVER_K * (hg - b.hs) - HOVER_C * b.vh) * h;
+        b.hs += b.vh * h;
+        if (b.hs < 0) { b.hs = 0; b.vh = 0; }
+        if (vanished && b.hs <= 0.001 && onVanished) {
+          const cb = onVanished;
+          onVanished = null;
+          setTimeout(cb, 0);
+        }
+      }
       if (now < bStart) continue;
       // arrastando, a mola fica bem mais rígida para seguir o dedo/mouse
       const K = drag ? DRAG_K : POS_K;
@@ -244,9 +258,9 @@
       now >= bStart &&
       Math.abs(bGoal.x - b.x) < 0.2 && Math.abs(bGoal.y - b.y) < 0.2 &&
       Math.abs(bGoal.s - b.s) < 0.001 && speed < 2 && Math.abs(b.vs) < 0.002 &&
-      b.k < 1.002 && Math.abs(hoverGoal - b.hs) < 0.001 && Math.abs(b.vh) < 0.01;
+      b.k < 1.002 && Math.abs((vanished ? 0 : hoverGoal) - b.hs) < 0.001 && Math.abs(b.vh) < 0.01;
     if (settled) {
-      Object.assign(b, bGoal, { vx: 0, vy: 0, vs: 0, k: 1, hs: hoverGoal, vh: 0 });
+      Object.assign(b, bGoal, { vx: 0, vy: 0, vs: 0, k: 1, hs: vanished ? 0 : hoverGoal, vh: 0 });
       drawBall();
       bRaf = 0;
       return;
@@ -286,7 +300,7 @@
     if (e.button !== 0) return;
     e.preventDefault();
     drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: b.x - e.clientX, oy: b.y - e.clientY, moved: false };
-    ball.setPointerCapture(e.pointerId);
+    try { ball.setPointerCapture(e.pointerId); } catch (_) { /* ponteiro já liberado */ }
   });
   ball.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -323,8 +337,41 @@
 
   // usado pela brincadeira (play.js)
   window.SiteBall = {
-    get: () => ({ x: b.x, y: b.y, r: (BALL_SIZE / 2) * b.s * b.hs }),
+    get: () => ({ x: b.x, y: b.y, r: (BALL_SIZE / 2) * b.s * b.hs, rBase: (BALL_SIZE / 2) * b.s * hoverGoal }),
     // "aperta" a bolinha: ela encolhe e volta pela mola do hover
+    // troca a cor (a substituta branca da brincadeira)
+    setWhite(on) {
+      ball.classList.toggle("is-white", !!on);
+    },
+    // some na hora e brota de novo depois de `delay` ms, pela mola do hover
+    // encolhe até sumir, com a mola do hover
+    vanish(done) {
+      vanished = true;
+      popHold = 0;
+      onVanished = done || null;
+      if (b.hs <= 0.001 && onVanished) { onVanished = null; setTimeout(done, 0); return; }
+      b.vh -= 2;
+      wakeBall();
+    },
+    // reaparece na hora, já no tamanho normal
+    show() {
+      vanished = false;
+      onVanished = null;
+      popHold = 0;
+      b.hs = hoverGoal;
+      b.vh = 0;
+      drawBall();
+      wakeBall();
+    },
+    pop(delay = 0) {
+      vanished = false;
+      onVanished = null;
+      b.hs = 0.001;
+      b.vh = 0;
+      popHold = performance.now() + delay;
+      drawBall();
+      wakeBall();
+    },
     poke() {
       b.vh -= 3;
       wakeBall();
@@ -407,12 +454,17 @@
   }
 
   function go(slug, animate = true) {
-    const p = PROJECTS.find((x) => x.slug === slug) || null;
+    const p = (ABOUT && slug === ABOUT.slug ? ABOUT : PROJECTS.find((x) => x.slug === slug)) || null;
     const next = p ? p.slug : null;
     if (next === current && animate) return;
     const prev = current;
     current = next;
     clearTimers();
+    closeZoom(true);
+    if (aboutLink) {
+      if (next === "sobre") aboutLink.setAttribute("aria-current", "page");
+      else aboutLink.removeAttribute("aria-current");
+    }
     if (window.Play) window.Play.reset();
 
     if (!animate) {
@@ -463,6 +515,71 @@
     go(location.hash.replace(/^#\/?/, ""), animate);
   }
 
+  // ---------- zoom nas imagens ----------
+  // A imagem "sai" do lugar e cresce até ocupar quase a tela toda (FLIP com
+  // transform); fecha com clique em qualquer lugar ou Esc, voltando ao lugar.
+  let zoom = null;
+
+  function openZoom(img) {
+    if (zoom) return;
+    const r = img.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight;
+    const s = Math.min((W * 0.92) / r.width, (H * 0.9) / r.height);
+    const dx = W / 2 - (r.left + r.width / 2);
+    const dy = H / 2 - (r.top + r.height / 2);
+
+    const overlay = document.createElement("div");
+    overlay.className = "zoom";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", img.alt || "imagem ampliada");
+    const big = document.createElement("img");
+    big.className = "zoom-img";
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    Object.assign(big.style, {
+      left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+    });
+    overlay.appendChild(big);
+    document.body.appendChild(overlay);
+    img.style.visibility = "hidden";
+    document.documentElement.classList.add("zoom-open");
+
+    zoom = { overlay, big, img };
+    void overlay.offsetWidth;
+    overlay.classList.add("is-open");
+    big.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
+    overlay.addEventListener("click", () => closeZoom());
+  }
+
+  function closeZoom(instant) {
+    if (!zoom) return;
+    const { overlay, big, img } = zoom;
+    zoom = null;
+    const done = () => {
+      overlay.remove();
+      img.style.visibility = "";
+      document.documentElement.classList.remove("zoom-open");
+    };
+    if (instant) { done(); return; }
+    // volta para onde a imagem está agora
+    const r = img.getBoundingClientRect();
+    Object.assign(big.style, {
+      left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+    });
+    big.style.transform = "none";
+    overlay.classList.remove("is-open");
+    big.addEventListener("transitionend", done, { once: true });
+    setTimeout(done, 700); // garantia
+  }
+
+  detail.addEventListener("click", (e) => {
+    const img = e.target.closest("figure img");
+    if (img) openZoom(img);
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeZoom();
+  });
+
   // links desabilitados (sobre, idiomas)
   document.querySelectorAll('[aria-disabled="true"]').forEach((a) =>
     a.addEventListener("click", (e) => e.preventDefault())
@@ -486,8 +603,9 @@
   // carrega os trabalhos e espera a fonte (para medir a largura do "b")
   Promise.all([
     fetch("projects.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("sobre.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => null),
     document.fonts ? document.fonts.ready : Promise.resolve(),
   ])
-    .then(([data]) => { PROJECTS = data; start(); })
+    .then(([data, about]) => { PROJECTS = data; ABOUT = about; start(); })
     .catch((err) => console.error("erro ao carregar projects.json", err));
 })();

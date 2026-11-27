@@ -3,17 +3,23 @@
 // sincronizados com cópias em <span> por cima da página.
 //
 //   passo 1: ondas sobem por baixo, no lado direito da linha, e ficam ondulando
-//   passo 2: o logo pende para a direita e as letras caem em sequência
-//   passo 3: a lista de trabalhos explode e as letras se espalham no chão
-//   passo 4: tudo volta ao lugar (e o ciclo recomeça)
+//   passo 2: a bolinha cresce e inunda de vermelho o container da direita;
+//            no lugar dela brota uma bolinha branca
+//   passo 3: o logo pende para a direita e as letras caem em sequência
+//   passo 4: a lista de trabalhos explode e as letras se espalham no chão
+//   passo 5: tudo volta ao lugar (e o ciclo recomeça)
 (() => {
   const MATTER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js";
   const STEP_MS = 1000 / 60;
 
+  // camadas novas entram antes da bolinha no HTML: alguns navegadores (Safari)
+  // desenham camadas animadas pela ordem do documento, ignorando o z-index
+  const addLayer = (el) => document.body.insertBefore(el, document.querySelector(".ball"));
+
   const layer = document.createElement("div");
   layer.className = "physics";
   layer.setAttribute("aria-hidden", "true");
-  document.body.appendChild(layer);
+  addLayer(layer);
 
   const ctx = document.createElement("canvas").getContext("2d");
 
@@ -276,7 +282,7 @@
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("class", "waves");
     svg.setAttribute("aria-hidden", "true");
-    document.body.appendChild(svg);
+    addLayer(svg);
 
     const rows = [];
     for (let i = 0; i < WAVE_ROWS; i++) {
@@ -377,9 +383,109 @@
     waves.raf = requestAnimationFrame(tickWaves);
   }
 
-  // ---------- passo 4: tudo volta ----------
+  // ---------- passo 2: inundação vermelha ----------
+  // Um círculo vermelho nasce do tamanho da bolinha, incha um pouco e depois
+  // se espalha até cobrir todo o container da direita. Fica atrás de tudo
+  // (linha, textos e ondas continuam na frente). A bolinha vira branca.
+  let flood = null;           // { wrap, circle, cx, cy, R, s, x, y, raf }
+
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  function floodTween(to, dur, ease, done) {
+    const from = { x: flood.x, y: flood.y, s: flood.s };
+    const t0 = performance.now();
+    cancelAnimationFrame(flood.raf);
+    const stepFn = (now) => {
+      if (!flood) return;
+      const p = Math.min(1, (now - t0) / dur);
+      const e = ease(p);
+      flood.x = from.x + (to.x - from.x) * e;
+      flood.y = from.y + (to.y - from.y) * e;
+      flood.s = from.s + (to.s - from.s) * e;
+      flood.circle.style.transform =
+        `translate(${flood.x - flood.cx}px, ${flood.y - flood.cy}px) scale(${flood.s})`;
+      if (p < 1) flood.raf = requestAnimationFrame(stepFn);
+      else if (done) done();
+    };
+    flood.raf = requestAnimationFrame(stepFn);
+  }
+
+  function floodIn() {
+    if (flood) return;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const ball = window.SiteBall.get();
+    const { ax, ay, phi } = window.SiteLine.get();
+    const tan = Math.tan(phi);
+    const topX = ax + ay * tan;
+    const botX = ax - (H - ay) * tan;
+
+    const wrap = document.createElement("div");
+    wrap.className = "flood-wrap";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.style.clipPath = `polygon(${topX}px 0, ${W}px 0, ${W}px ${H}px, ${botX}px ${H}px)`;
+    const circle = document.createElement("div");
+    circle.className = "flood";
+    // raio que alcança o canto mais distante da tela
+    const R = Math.max(
+      Math.hypot(ball.x, ball.y), Math.hypot(W - ball.x, ball.y),
+      Math.hypot(ball.x, H - ball.y), Math.hypot(W - ball.x, H - ball.y)
+    ) + 20;
+    Object.assign(circle.style, {
+      width: `${R * 2}px`, height: `${R * 2}px`,
+      left: `${ball.x - R}px`, top: `${ball.y - R}px`,
+    });
+    wrap.appendChild(circle);
+    addLayer(wrap);
+
+    flood = { wrap, circle, cx: ball.x, cy: ball.y, R, x: ball.x, y: ball.y, s: ball.r / R, raf: 0 };
+    circle.style.transform = `scale(${flood.s})`;
+
+    // a bolinha some (o vermelho dela agora é o círculo) e só brota branca
+    // depois que o vermelho cobriu o container inteiro
+    window.SiteBall.setWhite(true);
+    window.SiteBall.pop(Infinity);
+
+    // incha… e se espalha
+    floodTween({ x: ball.x, y: ball.y, s: (ball.r * 1.3) / R }, 280, easeOutCubic, () => {
+      floodTween({ x: ball.x, y: ball.y, s: 1 }, 1250, easeInOutCubic, () => {
+        window.SiteBall.pop(0);
+      });
+    });
+  }
+
+  // recolhe o vermelho para dentro da bolinha, onde quer que ela esteja
+  // primeiro a bolinha branca some; depois o vermelho recolhe até o lugar
+  // dela e vira a bolinha vermelha de novo
+  function floodOut() {
+    if (!flood) return;
+    const f = flood;
+    cancelAnimationFrame(f.raf);
+    window.SiteBall.vanish(() => {
+      if (flood !== f) return;
+      const ball = window.SiteBall.get();
+      floodTween({ x: ball.x, y: ball.y, s: Math.max(ball.rBase, 4) / f.R }, 1000, easeInOutCubic, () => {
+        window.SiteBall.setWhite(false);
+        window.SiteBall.show();
+        f.wrap.remove();
+        if (flood === f) flood = null;
+      });
+    });
+  }
+
+  function floodReset() {
+    if (!flood) return;
+    cancelAnimationFrame(flood.raf);
+    flood.wrap.remove();
+    flood = null;
+    window.SiteBall.setWhite(false);
+    window.SiteBall.pop(0); // caso tenha sido interrompido antes de a branca brotar
+  }
+
+  // ---------- passo 5: tudo volta ----------
   function restore() {
     hideWaves();
+    floodOut();
     busy = true;
     const now = performance.now();
     let end = now;
@@ -437,7 +543,7 @@
 
   // ---------- API ----------
   // ordem dos cliques — fácil de reordenar ou acrescentar passos
-  const STEPS = [showWaves, dropLogo, explodeList, restore];
+  const STEPS = [showWaves, floodIn, dropLogo, explodeList, restore];
 
   async function next() {
     if (busy) return;
@@ -445,10 +551,10 @@
     const fn = STEPS[step];
     step = (step + 1) % STEPS.length;
     if (fn === restore) {
-      if (letters.length) restore(); else { hideWaves(); cleanup(); }
+      if (letters.length) restore(); else { hideWaves(); floodOut(); cleanup(); }
       return;
     }
-    if (fn === showWaves) { showWaves(); return; }
+    if (fn === showWaves || fn === floodIn) { fn(); return; }
     if (!engine) {
       busy = true;
       try { await loadMatter(); } catch (e) { busy = false; step = 0; console.error(e); return; }
@@ -460,6 +566,7 @@
 
   function reset() {
     hideWaves(true);
+    floodReset();
     if (!engine && !letters.length && step === 0) return;
     cleanup();
     step = 0;
