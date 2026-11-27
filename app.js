@@ -406,6 +406,12 @@
       .toLowerCase();
     return `${month}/${String(y).slice(-2)}`;
   }
+  // transforma um link do YouTube no endereço do player (sem cookies)
+  function embedUrl(url) {
+    const m = String(url).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+    return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
+  }
+
   function renderDetail(p) {
     const tags = (p.tags || []).map((t) => `<span>${t}</span>`).join("");
     const visit = p.url
@@ -413,13 +419,25 @@
       : "";
     // body: lista de blocos — texto (string, aceita links em HTML) ou
     // imagem ({ "image": "caminho", "caption": "legenda" })
-    const blocks = (p.body || []).map((b) =>
-      typeof b === "string"
-        ? `<p>${b}</p>`
-        : `<figure><img src="${b.image}" alt="${b.alt || b.caption || ""}">${
-            b.caption ? `<figcaption>${b.caption}</figcaption>` : ""
-          }</figure>`
-    ).join("");
+    //   texto:    "parágrafo"
+    //   imagem:   { "image": "img/x.jpg", "alt": "…", "caption": "…" }
+    //   galeria:  { "images": [{ "image": …, "alt": … }, …], "caption": "…" }
+    //   vídeo:    { "embed": "https://www.youtube.com/watch?v=…", "caption": "…" }
+    const cap = (b) => (b.caption ? `<figcaption>${b.caption}</figcaption>` : "");
+    const imgTag = (i) => `<img src="${i.image}" alt="${i.alt || i.caption || ""}" loading="lazy">`;
+    const blocks = (p.body || []).map((b) => {
+      if (typeof b === "string") return `<p>${b}</p>`;
+      if (b.images) {
+        return `<figure class="gallery"><div class="gallery-row">${b.images.map(imgTag).join("")}</div>${cap(b)}</figure>`;
+      }
+      if (b.embed) {
+        const src = embedUrl(b.embed);
+        if (!src) return "";
+        return `<figure class="embed"><iframe src="${src}" title="${b.title || b.caption || "vídeo"}" loading="lazy"
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>${cap(b)}</figure>`;
+      }
+      return `<figure>${imgTag(b)}${cap(b)}</figure>`;
+    }).join("");
     detail.innerHTML = `
       <article>
         <h1>${p.title}</h1>

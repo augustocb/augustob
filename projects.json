@@ -51,7 +51,41 @@
       "UI criada pelo Claude e ajustada através de prompts."
     ]
   },
-  { "slug": "em-defesa-do-brasil", "title": "em defesa do brasil", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  {
+    "slug": "em-defesa-do-brasil",
+    "title": "em defesa do brasil",
+    "date": "2026-10",
+    "tags": [
+      "jogo"
+    ],
+    "url": "https://emdefesadobrasil.vercel.app/",
+    "urlLabel": "visite o jogo",
+    "body": [
+      {
+        "images": [
+          {
+            "image": "img/defesa-1.webp",
+            "alt": "tela do jogo: o personagem anda por um parque entre construções como \"Milícia Center\" e \"Tratamento de Soluço\", enquanto uma mão segura uma carteira de trabalho para atirar"
+          },
+          {
+            "image": "img/defesa-2.png",
+            "alt": "tela da fase 1, \"Pelos trabalhadores\", explicando a missão e o botão \"Lutar\""
+          },
+          {
+            "image": "img/defesa-3.png",
+            "alt": "tela inicial \"Em Defesa do Brasil\" com as três fases: pelos trabalhadores, pela saúde e pela democracia"
+          }
+        ]
+      },
+      "nas eleições brasileiras de 2026 criei um joguinho satírico com um personagem que tenta destruir a democracia e a missão do jogador é derrotá-lo. são 3 fases em que o personagem anda de um lado para o outro, passando por trás de algumas construções e o jogador tem que acertá-lo com um objeto. a cada acerto, uma mensagem relacionada ao tema da fase é exibida, como uma conquista a favor da democracia.",
+      "inspirado no Hock-A-Loogie, um jogo escatológico de 1995 em que Beavis e Butt-Head tinham que escarrar e cuspir nos alvos.",
+      {
+        "embed": "https://www.youtube.com/watch?v=YBDEOUZkznU",
+        "title": "Hock-A-Loogie, jogo de Beavis e Butt-Head (1995)"
+      },
+      "toda a UI foi cocriada e a lógica do jogo foram cocriadas com o Claude, com prompts e referências visuais."
+    ]
+  },
   { "slug": "roamlog", "title": "roamlog", "date": "", "tags": [], "url": "", "body": ["em breve."] },
   { "slug": "leme", "title": "leme", "date": "", "tags": [], "url": "", "body": ["em breve."] },
   { "slug": "bichos", "title": "bichos", "date": "", "tags": [], "url": "", "body": ["em breve."] }

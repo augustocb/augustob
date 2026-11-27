@@ -193,7 +193,7 @@ a { color: inherit; text-decoration: none; }
   z-index: 2;
   margin-left: calc(var(--sidebar) + 183px);
   max-width: 486px;
-  padding: 200px 0 48px;
+  padding: 140px 0 48px;
   font-size: 18px;
   line-height: 1.1;
   color: var(--ink-soft);
@@ -235,6 +235,22 @@ a { color: inherit; text-decoration: none; }
 .detail p a, .detail .body a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .detail figure { margin: 8px 0 26px; }
 .detail figure img { cursor: zoom-in; }
+.detail .gallery-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.detail .gallery-row img {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.detail .embed iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--ink);
+  background: #000;
+}
 
 /* ---------- zoom nas imagens ---------- */
 .zoom-open, .zoom-open body { overflow: hidden; }
