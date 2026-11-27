@@ -2,11 +2,10 @@
 // Cada clique avança um passo; as letras viram corpos físicos (Matter.js)
 // sincronizados com cópias em <span> por cima da página.
 //
-//   passo 1: o logo pende para a direita e as letras caem em sequência
-//   passo 2: a lista de trabalhos explode e as letras se espalham no chão
-//   passo 3: tudo volta ao lugar
-//   passo 4: a linha se solta e cai no chão
-//   passo 5: tudo volta ao lugar (e o ciclo recomeça)
+//   passo 1: ondas sobem por baixo, no lado direito da linha, e ficam ondulando
+//   passo 2: o logo pende para a direita e as letras caem em sequência
+//   passo 3: a lista de trabalhos explode e as letras se espalham no chão
+//   passo 4: tudo volta ao lugar (e o ciclo recomeça)
 (() => {
   const MATTER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js";
   const STEP_MS = 1000 / 60;
@@ -258,65 +257,129 @@
     }
   }
 
-  // ---------- passo 4: a linha se solta ----------
-  function dropLine() {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const { ax, ay, phi } = window.SiteLine.get();
-    const tan = Math.tan(phi);
-    // trecho visível da linha (um pouco mais curto para não nascer encostado
-    // no teto e no chão)
-    const y0 = 3, y1 = H - 3;
-    const x0 = ax + (ay - y0) * tan;
-    const x1 = ax + (ay - y1) * tan;
-    const len = Math.hypot(x1 - x0, y1 - y0);
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  // ---------- passo 1: ondas ----------
+  // Linhas em zigue-zague no container da direita (à direita da linha).
+  // Cada uma sobe com sua própria mola e depois ondula no seu próprio ritmo.
+  const WAVE_ROWS = 5;
+  const WAVE_GAP = 41;        // distância vertical entre as ondas
+  const WAVE_BOTTOM = 23;     // centro da última onda em relação ao rodapé
+  const WAVE_PERIOD = 73;     // largura de um "dente" completo
+  const WAVE_AMP = 21;        // altura do dente (pico ao vale)
+  const SVG_NS = "http://www.w3.org/2000/svg";
 
-    const el = document.createElement("span");
-    el.className = "physics-line";
-    Object.assign(el.style, {
-      left: `${cx - 0.5}px`,
-      top: `${cy - len / 2}px`,
-      height: `${len}px`,
-      transform: `rotate(${phi}rad)`,
-    });
-    layer.appendChild(el);
+  let waves = null;           // { svg, rows, raf, last }
 
-    const body = M.Bodies.rectangle(cx, cy, 4, len, {
-      angle: phi, friction: 0.4, frictionAir: 0.004, restitution: 0.2, density: 0.004,
-    });
-    M.Body.setStatic(body, true);
-    M.Composite.add(engine.world, body);
-    letters.push({ span: el, body, home: { x: cx, y: cy }, homeAngle: phi, group: "line" });
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-    hide(document.querySelector(".line"));
-    window.SiteLine.detached = true;
+  function showWaves() {
+    if (waves) return;
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "waves");
+    svg.setAttribute("aria-hidden", "true");
+    document.body.appendChild(svg);
 
-    // sem a linha, o container passa a ser a tela inteira
-    M.Composite.remove(engine.world, lineWall);
-    const T = 400;
-    const right = M.Bodies.rectangle(W + T / 2, H / 2, T, H * 3, { isStatic: true });
-    right.restitution = 0.35;
-    M.Composite.add(engine.world, right);
-    layer.style.clipPath = "";
-
-    // treme um pouco, como se o topo se soltasse, e então cai
-    const t0 = performance.now();
-    const SHAKE = 650;
-    anims.push((now) => {
-      const p = Math.min(1, (now - t0) / SHAKE);
-      if (!body.isStatic) return true;
-      M.Body.setAngle(body, phi + Math.sin(p * Math.PI * 7) * 0.006 * (1 - p * 0.5));
-      return p >= 1;
-    });
-    later(() => {
-      M.Body.setAngle(body, phi);
-      release({ body }, 0, 0, 0.0015);
-    }, SHAKE);
+    const rows = [];
+    for (let i = 0; i < WAVE_ROWS; i++) {
+      const path = document.createElementNS(SVG_NS, "path");
+      svg.appendChild(path);
+      rows.push({
+        path,
+        index: i,
+        // sobem juntas como um bloco (sem se cruzar); a de cima puxa a fila
+        rise: 0, v: 0, goal: 0, start: performance.now() + i * 90,
+        // ritmo próprio de cada uma
+        bobAmp: rand(2.5, 4.5), bobSpeed: rand(1.6, 2.6), bobPhase: rand(0, 6.3),
+        slosh: rand(10, 22), sloshSpeed: rand(0.9, 1.5), sloshPhase: rand(0, 6.3),
+        ripple: rand(0.14, 0.26), rippleSpeed: rand(1.2, 2.2), ripplePhase: rand(0, 6.3),
+      });
+    }
+    waves = { svg, rows, raf: 0, last: performance.now(), leaving: false };
+    layoutWaves(true);
+    waves.raf = requestAnimationFrame(tickWaves);
   }
 
-  // ---------- passo 3 / 5: tudo volta ----------
+  // deslocamento que tira todas de vista: o mesmo para todas, para o bloco
+  // inteiro se mover junto sem uma onda cruzar a outra
+  function hiddenOffset() {
+    return WAVE_BOTTOM + (WAVE_ROWS - 1) * WAVE_GAP + WAVE_AMP + 30;
+  }
+
+  function layoutWaves(fromHidden) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    waves.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const { ax, ay, phi } = window.SiteLine.get();
+    const tan = Math.tan(phi);
+    const topX = ax + ay * tan;
+    const botX = ax - (H - ay) * tan;
+    // recorta no container da direita
+    waves.svg.style.clipPath = `polygon(${topX}px 0, ${W}px 0, ${W}px ${H}px, ${botX}px ${H}px)`;
+    waves.lineX = (y) => ax + (ay - y) * tan;
+    if (fromHidden) for (const r of waves.rows) r.rise = hiddenOffset();
+  }
+
+  function hideWaves(instant) {
+    if (!waves) return;
+    if (instant) {
+      cancelAnimationFrame(waves.raf);
+      waves.svg.remove();
+      waves = null;
+      return;
+    }
+    waves.leaving = true;
+    const now = performance.now();
+    // descem a partir da de baixo, para continuarem sem se cruzar
+    for (const r of waves.rows) {
+      r.goal = hiddenOffset();
+      r.start = now + (WAVE_ROWS - 1 - r.index) * 60;
+    }
+  }
+
+  function tickWaves(now) {
+    if (!waves) return;
+    const dt = Math.min(0.034, (now - waves.last) / 1000);
+    waves.last = now;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const t = now / 1000;
+    const half = WAVE_PERIOD / 2;
+    let allGone = true;
+
+    for (const r of waves.rows) {
+      // mola com overshoot leve: sobe, passa um pouco e assenta
+      if (now >= r.start) {
+        const K = waves.leaving ? 40 : 70;
+        const C = 2 * Math.sqrt(K) * (waves.leaving ? 0.9 : 0.7);
+        const n = 4, h = dt / n;
+        for (let i = 0; i < n; i++) {
+          r.v += (K * (r.goal - r.rise) - C * r.v) * h;
+          r.rise += r.v * h;
+        }
+      }
+      if (r.rise < hiddenOffset() - 1) allGone = false;
+
+      const base = H - WAVE_BOTTOM - (WAVE_ROWS - 1 - r.index) * WAVE_GAP
+        + r.rise + Math.sin(t * r.bobSpeed + r.bobPhase) * r.bobAmp;
+      const slosh = Math.sin(t * r.sloshSpeed + r.sloshPhase) * r.slosh;
+      // começa num pico encostado na linha (como no desenho) e vai até a borda
+      const x0 = waves.lineX(base) - WAVE_PERIOD * 2 + slosh;
+      let d = "";
+      for (let k = 0, x = x0; x < W + WAVE_PERIOD; k++, x += half) {
+        const amp = (WAVE_AMP / 2) *
+          (1 + r.ripple * Math.sin(x * 0.011 - t * r.rippleSpeed + r.ripplePhase));
+        const y = base + (k % 2 === 0 ? -amp : amp);
+        d += `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      r.path.setAttribute("d", d);
+    }
+
+    if (waves.leaving && allGone) { hideWaves(true); return; }
+    waves.raf = requestAnimationFrame(tickWaves);
+  }
+
+  // ---------- passo 4: tudo volta ----------
   function restore() {
+    hideWaves();
     busy = true;
     const now = performance.now();
     let end = now;
@@ -363,7 +426,6 @@
     layer.innerHTML = "";
     layer.style.clipPath = "";
     lineWall = null;
-    window.SiteLine.detached = false;
     if (engine) {
       M.Composite.clear(engine.world, false);
       M.Engine.clear(engine);
@@ -375,7 +437,7 @@
 
   // ---------- API ----------
   // ordem dos cliques — fácil de reordenar ou acrescentar passos
-  const STEPS = [dropLogo, explodeList, restore, dropLine, restore];
+  const STEPS = [showWaves, dropLogo, explodeList, restore];
 
   async function next() {
     if (busy) return;
@@ -383,9 +445,10 @@
     const fn = STEPS[step];
     step = (step + 1) % STEPS.length;
     if (fn === restore) {
-      if (letters.length) restore(); else cleanup();
+      if (letters.length) restore(); else { hideWaves(); cleanup(); }
       return;
     }
+    if (fn === showWaves) { showWaves(); return; }
     if (!engine) {
       busy = true;
       try { await loadMatter(); } catch (e) { busy = false; step = 0; console.error(e); return; }
@@ -396,6 +459,7 @@
   }
 
   function reset() {
+    hideWaves(true);
     if (!engine && !letters.length && step === 0) return;
     cleanup();
     step = 0;

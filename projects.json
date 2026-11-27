@@ -7,7 +7,7 @@
     "url": "https://carolcalcavecchia.com/",
     "body": [
       "website da amiga fotógrafa e filmmaker, com portfolio de trabalhos em diversas áreas e prints para encomenda. foco total direcionado ao conteúdo, mantendo a UI simples, discreta e elegante.",
-      { "image": "img/carol-figma.svg", "caption": "Layouts e testes de páginas no Figma" },
+      { "image": "img/carol-figma.webp", "caption": "Layouts e testes de páginas no Figma" },
       "projeto que estava na gaveta há um tempão e finalmente ganhou vida.",
       "infra com custo zero usando <a href=\"https://pages.github.com/\">GitHub Pages</a> e <a href=\"https://resend.com/\">Resend</a> e experimentando novas ferramentas como <a href=\"https://tina.io/\">TinaCMS</a> e <a href=\"https://www.cloudflare.com/web-analytics/\">Cloudflare Web Analytics</a>."
     ]

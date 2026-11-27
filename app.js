@@ -254,11 +254,12 @@
     bRaf = requestAnimationFrame(ballStep);
   }
 
-  // ---------- arrastar (só no index) ----------
+  // ---------- arrastar ----------
+  // Sempre disponível: no index e no detalhe.
   // O container da direita é tudo à direita da linha (e dentro da tela).
   // n = normal da linha apontando para a direita; d = distância até a linha.
   function keepRightOfLine(p, r, hitVelocity) {
-    if (!state || window.SiteLine.detached) return;
+    if (!state) return;
     const nx = Math.cos(state.phi), ny = Math.sin(state.phi);
     const d = (p.x - state.ax) * nx + (p.y - state.ay) * ny;
     if (d < r) {
@@ -282,7 +283,7 @@
   }
 
   ball.addEventListener("pointerdown", (e) => {
-    if (current !== null || e.button !== 0) return;
+    if (e.button !== 0) return;
     e.preventDefault();
     drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: b.x - e.clientX, oy: b.y - e.clientY, moved: false };
     ball.setPointerCapture(e.pointerId);
@@ -332,14 +333,14 @@
   // geometria atual da linha (play.js usa como parede)
   window.SiteLine = {
     get: () => state && { ax: state.ax, ay: state.ay, phi: state.phi },
-    detached: false, // play.js liga quando a linha cai
   };
 
   // no index, cada clique na bolinha avança a brincadeira
   ball.addEventListener("click", (e) => {
+    // um arraste nunca conta como clique (nem navega no detalhe)
+    if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
     if (current !== null) return; // no detalhe ela volta ao index
     e.preventDefault();
-    if (suppressClick) { suppressClick = false; return; }
     if (window.Play) window.Play.next();
   });
 
@@ -379,6 +380,11 @@
         ${blocks}
         ${visit}
       </article>`;
+    // links dos textos sempre em nova aba
+    detail.querySelectorAll("article a[href]").forEach((a) => {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    });
     [...detail.querySelectorAll("article > *")].forEach((el, i) => {
       el.style.transitionDelay = `${i * 70}ms`;
     });
