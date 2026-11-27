@@ -11,6 +11,7 @@
 
   // Geometria (valores tirados do layout de referência em 1500×982)
   const ITEM_TOP = 331;     // centro vertical do primeiro item
+  const ITEM_TOP_MOBILE = 241; // no celular a lista fica 90px mais para cima
   const ITEM_STEP = 32;     // espaçamento vertical entre itens
   const PERP_GAP = 20;      // distância perpendicular texto → linha (index)
   const SIDEBAR_X = 388;    // linha vertical no detalhe
@@ -50,6 +51,12 @@
     const H = window.innerHeight;
     const mobile = W <= MOBILE;
     const bW = logoB.offsetWidth;
+    // no celular o "b" fica logo depois de "augusto" (não acompanha a linha)
+    const logoEl = document.querySelector(".logo");
+    const nameEl = document.querySelector(".logo-name");
+    const bFix = mobile
+      ? logoEl.offsetLeft + nameEl.offsetWidth + parseFloat(getComputedStyle(nameEl).fontSize) * 0.1
+      : -1;
 
     if (current === null) {
       const topX = mobile ? W * 0.98 : W * 0.738;
@@ -57,7 +64,7 @@
       const phi = Math.atan2(topX - botX, H);
       return {
         ax: (topX + botX) / 2, ay: H / 2, phi,
-        gap: PERP_GAP, bOff: B_INDEX, bMax: W - bW - 12,
+        gap: PERP_GAP, bOff: B_INDEX, bMax: W - bW - 12, bFix,
         ballX: W * (mobile ? 0.78 : 0.731), ballY: H * (mobile ? 0.72 : 0.611),
         ballS: mobile ? 0.6 : 1, items: 1,
       };
@@ -65,14 +72,14 @@
     if (!mobile) {
       return {
         ax: SIDEBAR_X, ay: H / 2, phi: 0,
-        gap: DETAIL_GAP, bOff: B_DETAIL, bMax: W - bW - 12,
+        gap: DETAIL_GAP, bOff: B_DETAIL, bMax: W - bW - 12, bFix,
         ballX: W - 28, ballY: H - 40, ballS: BALL_SMALL / BALL_SIZE, items: 1,
       };
     }
     // celular, detalhe: linha horizontal sob o logo, lista some
     return {
-      ax: W / 2, ay: 142, phi: Math.PI / 2,
-      gap: PERP_GAP, bOff: B_INDEX, bMax: W - bW - 12,
+      ax: W / 2, ay: 100, phi: Math.PI / 2,
+      gap: PERP_GAP, bOff: B_INDEX, bMax: W - bW - 12, bFix,
       ballX: W - 28, ballY: H - 36, ballS: BALL_SMALL / BALL_SIZE, items: 0,
     };
   }
@@ -93,11 +100,12 @@
 
     // "b" acompanha o topo da linha (fica fixo no canto se a linha estiver quase deitada)
     const top = cos > 0.35 ? xAt(0) + s.bOff : Infinity;
-    logoB.style.transform = `translateX(${Math.min(top, s.bMax)}px)`;
+    const bx = s.bFix >= 0 ? s.bFix : Math.min(top, s.bMax);
+    logoB.style.transform = `translateX(${bx}px)`;
 
     const hGap = s.gap / Math.max(cos, 0.05);
     items.forEach(({ el, a, p }, i) => {
-      const yc = ITEM_TOP + i * ITEM_STEP;
+      const yc = (W <= MOBILE ? ITEM_TOP_MOBILE : ITEM_TOP) + i * ITEM_STEP;
       const x = cos > 0.05 ? xAt(yc) - hGap : -400;
       el.style.transform = `translate(${x}px, ${yc - 10}px)`;
       el.style.opacity = s.items < 1 ? String(s.items) : "";

@@ -20,9 +20,12 @@ body {
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   overflow-x: hidden;
+  /* contém a margem do topo do conteúdo (no celular), senão ela "vaza" para
+     fora do body e soma uma área vazia extra no fim da página */
+  display: flow-root;
 }
 
-a { color: inherit; text-decoration: none; }
+a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- stage (logo, linha, lista) ---------- */
 
@@ -134,8 +137,10 @@ a { color: inherit; text-decoration: none; }
   z-index: 50;
   will-change: transform;
 }
-.ball { touch-action: none; -webkit-user-drag: none; user-select: none; }
+.ball { touch-action: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
 .ball { cursor: grab; }
+/* anel só para quem navega pelo teclado */
+.ball:focus-visible { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
 .ball.is-dragging { cursor: grabbing; }
 
 /* letras da brincadeira */
@@ -322,12 +327,15 @@ a { color: inherit; text-decoration: none; }
   .top-nav { top: auto; bottom: 24px; right: auto; left: 16px; }
 
   .is-detail .stage { position: absolute; height: 100vh; }
-  .is-detail .top-nav { position: absolute; top: 116px; bottom: auto; left: auto; right: 16px; }
+  /* dentro de um projeto ou do sobre, o celular não mostra essa linha
+     (volta-se pelo logo ou pela bolinha) */
+  .is-detail .top-nav { display: none; }
 
+  /* começa abaixo do cabeçalho, para não cobrir o logo (e o toque nele) */
   .detail {
-    margin: 0;
+    margin: 136px 0 0;
     max-width: none;
-    padding: 180px 16px 48px;
+    padding: 0 16px 48px;
   }
   .detail h1 { font-size: 40px; }
 }
