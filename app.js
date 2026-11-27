@@ -409,7 +409,7 @@
   function renderDetail(p) {
     const tags = (p.tags || []).map((t) => `<span>${t}</span>`).join("");
     const visit = p.url
-      ? `<a class="visit" href="${p.url}" target="_blank" rel="noopener">visite o site</a>`
+      ? `<a class="visit" href="${p.url}" target="_blank" rel="noopener">${p.urlLabel || "visite o site"}</a>`
       : "";
     // body: lista de blocos — texto (string, aceita links em HTML) ou
     // imagem ({ "image": "caminho", "caption": "legenda" })

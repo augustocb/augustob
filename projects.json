@@ -23,7 +23,19 @@
       { "image": "img/vasos.jpg", "alt": "quatro vasos de cerâmica sobre uma mesa: um cru, um azul, um verde e um grande creme com listras azuis" }
     ]
   },
-  { "slug": "midterms", "title": "midterms", "date": "", "tags": [], "url": "", "body": ["em breve."] },
+  {
+    "slug": "midterms",
+    "title": "midterms",
+    "date": "2026-11",
+    "tags": ["web"],
+    "url": "https://augustocb.github.io/midterms2026/",
+    "urlLabel": "visite a página",
+    "body": [
+      "experimento de site para acompanhamento em tempo real do resultado das eleições de meio de mandato nos estados unidos de 2026. o objetivo era ter uma visão de mudanças de lado (flips) e mudanças em comparação às expectativas das pesquisas eleitorais.",
+      { "image": "img/midterms.png", "alt": "mapa dos estados unidos em grade, com cada estado dividido em dois blocos coloridos em azul, vermelho, cinza ou listrado" },
+      "UI feita pelo Claude, com ajustes através de prompts."
+    ]
+  },
   { "slug": "checagem-ao-vivo", "title": "checagem ao vivo", "date": "", "tags": [], "url": "", "body": ["em breve."] },
   { "slug": "locais-de-votacao", "title": "locais de votação", "date": "", "tags": [], "url": "", "body": ["em breve."] },
   { "slug": "em-defesa-do-brasil", "title": "em defesa do brasil", "date": "", "tags": [], "url": "", "body": ["em breve."] },
