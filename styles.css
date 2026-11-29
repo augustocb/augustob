@@ -143,19 +143,6 @@ a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transpar
 .ball:focus-visible { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
 .ball.is-dragging { cursor: grabbing; }
 
-/* letras da brincadeira */
-.physics {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-}
-.physics span {
-  position: absolute;
-  white-space: pre;
-  will-change: transform;
-}
 /* inundação vermelha da brincadeira: atrás de linha, textos e ondas */
 .flood-wrap {
   position: fixed;

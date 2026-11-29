@@ -30,7 +30,9 @@
   // ---------- lista ----------
   let items = [];
   function buildList() {
-    items = PROJECTS.map((p) => {
+    // "hidden": true no projects.json tira o projeto da lista
+    // (a página continua abrindo pelo link direto)
+    items = PROJECTS.filter((p) => !p.hidden).map((p) => {
       const el = document.createElement("div");
       el.className = "item";
       const a = document.createElement("a");
