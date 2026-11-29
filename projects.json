@@ -1,5 +1,40 @@
 [
   {
+    "slug": "leme",
+    "title": "leme",
+    "date": "2025-08",
+    "tags": [
+      "web"
+    ],
+    "url": "https://www.lemelab.org/",
+    "body": [
+      "O Leme é um laboratório de políticas públicas que atua em parceria com instituições de Segurança Pública, Justiça e organizações da sociedade civil para desenhar e avaliar estratégias de redução da violência que sejam efetivas, viáveis e escaláveis.",
+      {
+        "image": "img/leme-desktop.webp",
+        "alt": "página inicial do site do Leme no desktop: ilustração em traço de uma orla com barcos e prédios e o destaque \"Usamos dados e evidências científicas para tornar o Brasil um país mais seguro.\""
+      },
+      "Um dos principais objetivos era desmontar o aspecto rígido e violento quando se fala sobre segurança pública. Além da nova identidade visual já abordar esse aspecto, o site foi todo projetado para comunicar as ações do Leme de forma mais suave e lúdica.",
+      "A partir da definição e entendimento do problema e da expectativa do cliente, partimos de uma proposta de página inicial, com nova navegação e elementos visuais e fomos iterando até chegar em uma versão satisfatória. O mesmo fluxo aconteceu com as demais páginas, até chegar em uma composição completa do site.",
+      {
+        "images": [
+          {
+            "image": "img/leme-mobile-3.png",
+            "alt": "site do Leme no celular: menu aberto com as seções do site e a escolha de idioma PT, EN e ES"
+          },
+          {
+            "image": "img/leme-mobile-2.png",
+            "alt": "site do Leme no celular: lista de eventos organizados pelo Leme, com as datas em destaque"
+          },
+          {
+            "image": "img/leme-mobile-1.png",
+            "alt": "site do Leme no celular: perfil de uma integrante da equipe, com foto, cargo, áreas de atuação e minibiografia"
+          }
+        ]
+      },
+      "Usamos o decocms como ferramenta para gerenciamento do conteúdo, que dá total liberdade ao cliente sem comprometer a qualidade."
+    ]
+  },
+  {
     "slug": "carol-calcavecchia",
     "title": "carol calcavecchia",
     "date": "2026-11",
@@ -13,17 +48,7 @@
       "infra com custo zero usando <a href=\"https://pages.github.com/\">GitHub Pages</a> e <a href=\"https://resend.com/\">Resend</a> e experimentando novas ferramentas como <a href=\"https://tina.io/\">TinaCMS</a> e <a href=\"https://www.cloudflare.com/web-analytics/\">Cloudflare Web Analytics</a>."
     ]
   },
-  {
-    "slug": "vasos",
-    "title": "vasos",
-    "date": "2026-09",
-    "tags": ["cerâmica"],
-    "url": "",
-    "body": [
-      "peças produzidas na <a href=\"https://www.instagram.com/_casabarro/\">casa barro</a>, todas com beliscão.",
-      { "image": "img/vasos.jpg", "alt": "quatro vasos de cerâmica sobre uma mesa: um cru, um azul, um verde e um grande creme com listras azuis" }
-    ]
-  },
+  { "slug": "checagem-ao-vivo", "title": "checagem ao vivo", "date": "", "tags": [], "url": "", "body": ["em breve."] },
   {
     "slug": "midterms",
     "title": "midterms",
@@ -37,7 +62,6 @@
       "UI feita pelo Claude, com ajustes através de prompts."
     ]
   },
-  { "slug": "checagem-ao-vivo", "title": "checagem ao vivo", "date": "", "tags": [], "url": "", "body": ["em breve."] },
   {
     "slug": "locais-de-votacao",
     "title": "locais de votação",
@@ -100,38 +124,14 @@
     ]
   },
   {
-    "slug": "leme",
-    "title": "leme",
-    "date": "2025-08",
-    "tags": [
-      "web"
-    ],
-    "url": "https://www.lemelab.org/",
+    "slug": "vasos",
+    "title": "vasos",
+    "date": "2026-09",
+    "tags": ["cerâmica"],
+    "url": "",
     "body": [
-      "O Leme é um laboratório de políticas públicas que atua em parceria com instituições de Segurança Pública, Justiça e organizações da sociedade civil para desenhar e avaliar estratégias de redução da violência que sejam efetivas, viáveis e escaláveis.",
-      {
-        "image": "img/leme-desktop.webp",
-        "alt": "página inicial do site do Leme no desktop: ilustração em traço de uma orla com barcos e prédios e o destaque \"Usamos dados e evidências científicas para tornar o Brasil um país mais seguro.\""
-      },
-      "Um dos principais objetivos era desmontar o aspecto rígido e violento quando se fala sobre segurança pública. Além da nova identidade visual já abordar esse aspecto, o site foi todo projetado para comunicar as ações do Leme de forma mais suave e lúdica.",
-      "A partir da definição e entendimento do problema e da expectativa do cliente, partimos de uma proposta de página inicial, com nova navegação e elementos visuais e fomos iterando até chegar em uma versão satisfatória. O mesmo fluxo aconteceu com as demais páginas, até chegar em uma composição completa do site.",
-      {
-        "images": [
-          {
-            "image": "img/leme-mobile-3.png",
-            "alt": "site do Leme no celular: menu aberto com as seções do site e a escolha de idioma PT, EN e ES"
-          },
-          {
-            "image": "img/leme-mobile-2.png",
-            "alt": "site do Leme no celular: lista de eventos organizados pelo Leme, com as datas em destaque"
-          },
-          {
-            "image": "img/leme-mobile-1.png",
-            "alt": "site do Leme no celular: perfil de uma integrante da equipe, com foto, cargo, áreas de atuação e minibiografia"
-          }
-        ]
-      },
-      "Usamos o decocms como ferramenta para gerenciamento do conteúdo, que dá total liberdade ao cliente sem comprometer a qualidade."
+      "peças produzidas na <a href=\"https://www.instagram.com/_casabarro/\">casa barro</a>, todas com beliscão.",
+      { "image": "img/vasos.jpg", "alt": "quatro vasos de cerâmica sobre uma mesa: um cru, um azul, um verde e um grande creme com listras azuis" }
     ]
   },
   { "slug": "bichos", "title": "bichos", "date": "", "tags": [], "url": "", "body": ["em breve."] }

@@ -543,7 +543,8 @@
 
   // ---------- API ----------
   // ordem dos cliques — fácil de reordenar ou acrescentar passos
-  const STEPS = [showWaves, floodIn, dropLogo, explodeList, restore];
+  // (dropLogo e explodeList saíram da sequência; o código continua acima)
+  const STEPS = [showWaves, floodIn, restore];
 
   async function next() {
     if (busy) return;
